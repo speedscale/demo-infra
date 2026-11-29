@@ -192,20 +192,12 @@ fi
 auth_port="${PROXYMOCK_AUTH_PORT:-18081}"
 auth_pf_log="$runner_temp/${name}-auth-port-forward.log"
 info "Running Postman auth preflight through $namespace/banking-gateway"
-if ! kubectl -n "$namespace" rollout status "deployment/banking-gateway" --timeout=5m; then
-  warn "Deployment $namespace/banking-gateway rollout did not complete"
-  kubectl -n "$namespace" get deployment banking-gateway || true
-  exit 1
-fi
+"$SCRIPT_DIR/wait-for-proxymock-rollout.sh" "$namespace" "banking-gateway"
 start_service_port_forward "$namespace" banking-gateway "$auth_port" 80 "$auth_pf_log"
 "$SCRIPT_DIR/apply-postman-auth-preflight.sh" "$snapshot_dir" "http://localhost:$auth_port"
 
 info "Forwarding $namespace/$service:$service_port to localhost:$local_port"
-if ! kubectl -n "$namespace" rollout status "deployment/$service" --timeout=5m; then
-  warn "Deployment $namespace/$service rollout did not complete"
-  kubectl -n "$namespace" get deployment "$service" || true
-  exit 1
-fi
+"$SCRIPT_DIR/wait-for-proxymock-rollout.sh" "$namespace" "$service"
 port_forward_log="$runner_temp/${name}-port-forward.log"
 start_service_port_forward "$namespace" "$service" "$local_port" "$service_port" "$port_forward_log"
 target_forward_pid=${port_forward_pids[${#port_forward_pids[@]}-1]}
