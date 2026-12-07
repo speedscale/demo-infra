@@ -36,3 +36,31 @@ error() { echo "$*"; }
                 self.assertEqual(expected, result.returncode, result.stdout + result.stderr)
                 if expected:
                     self.assertIn("generator secret declaration", result.stdout)
+
+
+    def test_login_diagnostics_are_not_used_as_bearer_tokens(self):
+        script = SCRIPT.with_name("apply-postman-auth-preflight.sh").read_text()
+        function = re.search(r"^login_token\(\) \{.*?^\}", script, re.M | re.S).group()
+        setup = """set -euo pipefail
+AUTH_BODY_TEMPLATE='{}'
+AUTH_PASSWORD=test-password
+AUTH_BASE_URL=http://localhost
+AUTH_PATH=/login
+post_json() {
+  POST_JSON_STATUS=200
+  POST_JSON_BODY="$TEST_RESPONSE"
+}
+"""
+        for response, expected in [('invalid JSON', None), ('{}', None), ('{"token":"fixture.jwt"}', 'fixture.jwt')]:
+            with self.subTest(response=response):
+                result = subprocess.run(
+                    ["bash", "-c", setup + function + "\nlogin_token fixture-user"],
+                    env=dict(os.environ, TEST_RESPONSE=response), capture_output=True, text=True, timeout=5,
+                )
+                if expected is None:
+                    self.assertEqual(1, result.returncode)
+                    self.assertEqual("", result.stdout)
+                    self.assertIn("did not return token", result.stderr)
+                else:
+                    self.assertEqual(0, result.returncode, result.stderr)
+                    self.assertEqual(expected, result.stdout)

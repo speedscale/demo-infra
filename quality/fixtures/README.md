@@ -18,6 +18,8 @@ Use `speedctl pull snapshot <id>`, edit only `tokenConfigId` and `tokenizerConfi
 
 ## Full-data regressions
 
+The isolated proxymock accounts and transactions regressions seed synthetic balances for accounts referenced by successful recorded requests. It pairs each recorded account ID with the user ID in the refreshed replay token and verifies that the user exists in the run's Postgres database before sending traffic.
+
 Cloud load profiles keep low data mode enabled. Regression runs use full data mode, response bodies and schemas, zero transport failures, zero status mismatches, and a 2,000 ms p95 limit. Captured regressions require at least 98%; deterministic accounts, transactions and gateway contracts require 100%. Dynamic login tokens, registration times, account numbers and transaction times have separate semantic checks; stable business fields still compare against their recordings.
 
 AI regression fixtures cover five providers, account context, Spanish, health, and request validation. Gateway fixtures cover 27 routing, authentication, two-user isolation, write, health and upstream 400/404/503 cases. Notification fixtures feed three synthetic Kafka events and verify buffer ordering, user filtering and limits. All outbound delivery calls are mocked. Accounts cover 53 cases across three users and account types, creation, reads, updates, missing records, empty lists and database failures. Transactions cover 33 cases including list/filter, deposit, withdrawal, transfer, both write entry paths, fraud rejection, ownership denial, insufficient funds, invalid amounts and database failures. Fraud RPC, payment/compliance HTTP and Kafka producer dependencies are mocked. These regression IDs are separate from the timed load IDs.

@@ -88,10 +88,10 @@ login_token() {
     return 1
   fi
 
-  fresh_token=$(printf '%s' "$POST_JSON_BODY" | jq -r '.token // .access_token // empty')
-  if [ -z "$fresh_token" ] || [ "$fresh_token" = "null" ]; then
-    echo "Postman auth preflight did not return token or access_token for $username"
-    exit 1
+  if ! fresh_token=$(printf '%s' "$POST_JSON_BODY" |
+      jq -er '(.token // .access_token) | strings | select(length > 0)' 2>/dev/null); then
+    echo "Postman auth preflight did not return token or access_token for $username" >&2
+    return 1
   fi
 
   printf '%s' "$fresh_token"
