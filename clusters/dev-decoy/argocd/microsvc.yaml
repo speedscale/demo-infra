@@ -22,12 +22,12 @@ spec:
             metadata:
               name: banking-gateway
               annotations:
-                capture.speedscale.com/java-agent-tag: v0.1.110
+                capture.speedscale.com/java-agent-tag: flush-order-4767e1f-dev
             spec:
               template:
                 metadata:
                   annotations:
-                    capture.speedscale.com/java-agent-tag: v0.1.110
+                    capture.speedscale.com/java-agent-tag: flush-order-4767e1f-dev
         - target:
             kind: Deployment
             name: banking-accounts
