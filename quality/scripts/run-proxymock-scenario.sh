@@ -196,6 +196,18 @@ info "Running Postman auth preflight through $namespace/banking-gateway"
 start_service_port_forward "$namespace" banking-gateway "$auth_port" 80 "$auth_pf_log"
 "$SCRIPT_DIR/apply-postman-auth-preflight.sh" "$snapshot_dir" "http://localhost:$auth_port"
 
+if [ "$LOAD_PROFILE:$REPLAY_NAME" = regression:banking-transactions ] && [ -n "${QUALITY_REPLAY_NAMESPACE:-}" ]; then
+  if [[ ! "$namespace" =~ ^banking-ci-[0-9]+-[0-9]+$ ]] ||
+      ! kubectl get namespace "$namespace" -o json |
+        jq -e '.metadata.labels["quality.speedscale.com/owner"] == "demo-infra"' >/dev/null; then
+    echo "Transaction fixture requires a CI-owned namespace" >&2
+    exit 1
+  fi
+  python3 "$SCRIPT_DIR/seed-proxymock-transaction-accounts.py" "$snapshot_dir" |
+    kubectl -n "$namespace" exec -i deployment/banking-postgres -c postgres -- sh -c \
+      'PGPASSWORD="$POSTGRES_PASSWORD" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -q -v ON_ERROR_STOP=1'
+fi
+
 info "Forwarding $namespace/$service:$service_port to localhost:$local_port"
 "$SCRIPT_DIR/wait-for-proxymock-rollout.sh" "$namespace" "$service"
 port_forward_log="$runner_temp/${name}-port-forward.log"
