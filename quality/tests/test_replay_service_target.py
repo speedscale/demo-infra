@@ -14,7 +14,7 @@ HELPERS = '\n'.join(re.search(r'^' + name + r'\(\) \{.*?^\}', SOURCE, re.M | re.
 
 
 class ReplayServiceTargetTest(unittest.TestCase):
-    def target(self, service, port, service_port=80, api_error=False):
+    def target(self, service, port, service_port=80, api_error=False, namespace=None):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             config = root / 'replay.yaml'
@@ -22,13 +22,15 @@ class ReplayServiceTargetTest(unittest.TestCase):
             shell = '''set -euo pipefail
 error() { echo "$*" >&2; }
 kubectl() {
- if [ "$API_ERROR" = true ]; then return 1; fi
+ if [ "$API_ERROR" = true ] || [ "$3" != "$EXPECTED_NAMESPACE" ]; then return 1; fi
  printf '%s' "$SERVICE_JSON"
 }
 '''
             return subprocess.run(['bash', '-c', shell + HELPERS + '\nreplay_service_target "$1"',
                                    'test', str(config)], capture_output=True, text=True,
                                   env=dict(os.environ, API_ERROR=str(api_error).lower(),
+                                      QUALITY_REPLAY_NAMESPACE=namespace or "",
+                                      EXPECTED_NAMESPACE=namespace or "banking-replay",
                                            SERVICE_JSON=json.dumps({'spec': {'ports': [
                                                {'port': service_port, 'targetPort': 8080}]}})))
 
@@ -39,6 +41,11 @@ kubectl() {
         result = self.target('banking-transactions', 8080)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('does not expose Service port 8080', result.stderr)
+
+    def test_ci_service_lookup_uses_the_attempt_namespace(self):
+        result = self.target('banking-accounts', 80, namespace='banking-ci-42-2')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, 'banking-accounts=banking-accounts:80')
 
     def test_grpc_service_keeps_its_exposed_port(self):
         result = self.target('banking-fraud', 8080, service_port=8080)

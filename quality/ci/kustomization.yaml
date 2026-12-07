@@ -1,0 +1,42 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - https://github.com/speedscale/microsvc//kubernetes/overlays/replay?ref=5b5980c439c85465da7a415a167b22d219df618e
+patches:
+  - patch: |-
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: banking-replay
+      $patch: delete
+  - target:
+      kind: Deployment
+      name: banking-gateway
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: banking-gateway
+      spec:
+        template:
+          spec:
+            containers:
+              - name: api-gateway
+                env:
+                  - name: FAULT_INJECTION_RATE
+                    value: "0"
+  - target:
+      kind: ConfigMap
+      name: banking-(user|accounts|transactions)-config
+    patch: |-
+      - op: replace
+        path: /data/SPRING_FLYWAY_ENABLED
+        value: "true"
+  - patch: |-
+      apiVersion: batch/v1
+      kind: Job
+      metadata:
+        name: seed-user-pool
+        namespace: banking-replay
+      spec:
+        suspend: true

@@ -10,7 +10,7 @@ esac
 
 if [ "${PROXYMOCK_LOAD_PROTECTED:-false}" != true ]; then
   "$SCRIPT_DIR/connect-cluster.sh" "$CLUSTER"
-  exec python3 "$SCRIPT_DIR/protect-load-workloads.py" banking-replay bash "$0" "$@"
+  exec python3 "$SCRIPT_DIR/protect-load-workloads.py" "${QUALITY_REPLAY_NAMESPACE:-banking-replay}" bash "$0" "$@"
 fi
 
 report_root="$REPO_ROOT/quality/proxymock-reports/$CLUSTER/load"

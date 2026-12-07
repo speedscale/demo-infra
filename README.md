@@ -33,7 +33,7 @@ This installs ArgoCD and applies the root Application for the cluster.
 
 - **ArgoCD** manages the cluster's Application manifests through the `demo-infra-apps` root app, then manages app deployments via GitOps
 - **GitHub Actions** applies the root ArgoCD app on push to main and runs daily quality replays
-- **Quality jobs** run one Speedscale replay per workload against `banking-replay` so report traffic stays isolated from the live `banking-app` demo
+- **Quality jobs** deploy a disposable banking fixture per cluster, run and attempt, then delete its namespace. Dashboard sessions use `banking-replay`.
 - **Proxymock jobs** pull the same snapshot IDs from Speedscale Cloud and replay them from GitHub Actions through a port-forwarded service
 
 ## Directory Layout
