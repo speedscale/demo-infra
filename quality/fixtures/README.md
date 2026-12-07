@@ -18,7 +18,7 @@ Use `speedctl pull snapshot <id>`, edit only `tokenConfigId` and `tokenizerConfi
 
 ## Full-data regressions
 
-The isolated proxymock transactions regression seeds synthetic account balances for successful recorded writes. It pairs each recorded account ID with the user ID in the refreshed replay token and verifies that the user exists in the run's Postgres database before sending traffic.
+The isolated proxymock accounts and transactions regressions seed synthetic balances for accounts referenced by successful recorded requests. It pairs each recorded account ID with the user ID in the refreshed replay token and verifies that the user exists in the run's Postgres database before sending traffic.
 
 Cloud load profiles keep low data mode enabled. Regression runs use full data mode, response bodies and schemas, zero transport failures, zero status mismatches, and a 2,000 ms p95 limit. Captured regressions require at least 98%; deterministic accounts, transactions and gateway contracts require 100%. Dynamic login tokens, registration times, account numbers and transaction times have separate semantic checks; stable business fields still compare against their recordings.
 
