@@ -77,6 +77,17 @@ EOF_NAMESPACE
 
 kubectl_cluster -n "$namespace" apply -f "$workdir/resources.yaml"
 kubectl_cluster -n "$namespace" rollout status deployments --timeout=10m
+
+# Replays can mock Postgres. Run Flyway only while the fixture uses the real database.
+migrated_deployments=()
+for service in accounts transactions user; do
+  kubectl_cluster -n "$namespace" patch "configmap/banking-$service-config" \
+    --type=merge -p '{"data":{"SPRING_FLYWAY_ENABLED":"false"}}'
+  migrated_deployments+=("deployment/banking-$service")
+done
+kubectl_cluster -n "$namespace" rollout restart "${migrated_deployments[@]}"
+kubectl_cluster -n "$namespace" rollout status "${migrated_deployments[@]}" --timeout=5m
+
 kubectl_cluster -n "$namespace" patch job seed-user-pool --type=merge -p '{"spec":{"suspend":false}}'
 kubectl_cluster -n "$namespace" wait --for=condition=complete job/seed-user-pool --timeout=5m
 "$SCRIPT_DIR/check-replay-released.sh" "$namespace" banking-gateway "do-nyc1-$cluster"

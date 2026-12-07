@@ -27,6 +27,23 @@ with open(os.environ["KUBECTL_CALLS"], "a") as calls:
     print(json.dumps(args), file=calls)
 if args[0] == "kustomize":
     print(pathlib.Path(args[1], "kustomization.yaml").read_text(), end="")
+elif args[2:4] == ["get", "namespace"]:
+    print(json.dumps({"items": [
+        {"metadata": {"name": name, "creationTimestamp": created}}
+        for name, created in [
+            ("banking-ci-30-1", "2000-01-01T00:00:00Z"),
+            ("banking-ci-40-1", "2099-01-01T00:00:00Z"),
+            ("banking-replay", "2000-01-01T00:00:00Z"),
+        ]
+    ]}))
+elif "get" in args and "deployments" in args:
+    print(json.dumps({"items": [{
+        "metadata": {"name": "banking-gateway", "generation": 1},
+        "spec": {"replicas": 1},
+        "status": {"observedGeneration": 1, "updatedReplicas": 1, "readyReplicas": 1, "replicas": 1},
+    }]}))
+elif "get" in args and "pods" in args:
+    print('{"items":[]}')
 """)
             kubectl.chmod(0o755)
             environment = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}",
@@ -52,6 +69,28 @@ if args[0] == "kustomize":
                 result, calls = self.run_manager("delete", namespace, cluster)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(calls, [])
+
+    def test_setup_reclaims_expired_ci_and_disables_migrations_before_seeding(self):
+        result, calls = self.run_manager("create")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        deletes = [call for call in calls if "delete" in call]
+        self.assertEqual(len(deletes), 1)
+        self.assertIn("--field-selector=metadata.name=banking-ci-30-1", deletes[0])
+        self.assertIn("--selector=quality.speedscale.com/owner=demo-infra", deletes[0])
+        patches = [(index, call) for index, call in enumerate(calls) if "patch" in call]
+        targets = [call[call.index("patch") + 1:call.index("--type=merge")] for _, call in patches]
+        self.assertEqual(targets, [
+            ["configmap/banking-accounts-config"],
+            ["configmap/banking-transactions-config"],
+            ["configmap/banking-user-config"],
+            ["job", "seed-user-pool"],
+        ])
+        for _, call in patches[:-1]:
+            self.assertIn('{"data":{"SPRING_FLYWAY_ENABLED":"false"}}', call)
+        restart = next(index for index, call in enumerate(calls) if "restart" in call)
+        self.assertTrue(patches[2][0] < restart < patches[3][0])
+        self.assertEqual(calls[-1][0:2], ["--context", "do-nyc1-dev-decoy"])
+        self.assertIn(NAMESPACE, calls[-1])
 
     def test_render_targets_the_attempt_namespace(self):
         result, calls = self.run_manager("render")
