@@ -5,6 +5,7 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -69,9 +70,12 @@ def validate(pairs, secret, timestamp):
 
 
 def main():
+    namespace = os.environ.get("QUALITY_REPLAY_NAMESPACE") or "banking-replay"
     try:
-        result = subprocess.run(["kubectl", "--request-timeout=10s", "-n", "banking-replay", "get", "secret", "banking-jwt-secret", "-o", "json"],
-                                check=True, capture_output=True, text=True, timeout=15)
+        result = subprocess.run(
+            ["kubectl", "--request-timeout=10s", "-n", namespace, "get", "secret", "banking-jwt-secret", "-o", "json"],
+            check=True, capture_output=True, text=True, timeout=15,
+        )
         secret = base64.b64decode(json.loads(result.stdout)["data"]["secret"])
         with Path(sys.argv[1]).open() as source:
             count = validate((json.loads(line) for line in source if line.strip()), secret, time.time())

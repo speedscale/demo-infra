@@ -9,6 +9,12 @@ on:
       cloud_load_only:
         type: boolean
         default: false
+      proxymock_regression:
+        type: boolean
+        default: false
+      cd_only:
+        type: boolean
+        default: false
     secrets:
       DIGITALOCEAN_ACCESS_TOKEN:
         required: true
@@ -24,7 +30,10 @@ jobs:
   cluster:
     name: Quality (${{ inputs.cluster }})
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 355
+    env:
+      CLUSTER_NAME: ${{ inputs.cluster }}
+      QUALITY_REPLAY_NAMESPACE: banking-ci-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v7
       - name: Install doctl
@@ -35,40 +44,70 @@ jobs:
         timeout-minutes: 5
         run: ./quality/scripts/install-latest-tool.sh speedctl
       - name: Install proxymock
-        if: '!inputs.cloud_load_only'
+        if: '!inputs.cloud_load_only && !inputs.cd_only'
         timeout-minutes: 5
         run: ./quality/scripts/install-latest-tool.sh proxymock
       - name: Configure tenant
         env:
           CONFIG_DATA: ${{ inputs.cluster == 'dev-decoy' && secrets.SPEEDCTL_DEV_CONFIG || secrets.SPEEDCTL_STAGING_CONFIG }}
         run: |
-          mkdir -p "$RUNNER_TEMP/speedctl"
-          printf '%s\n' "$CONFIG_DATA" > "$RUNNER_TEMP/speedctl/config.yaml"
+          umask 077
+          config_dir="$RUNNER_TEMP/speedctl"
+          mkdir -p "$config_dir"
+          printf '%s\n' "$CONFIG_DATA" > "$config_dir/config.yaml"
+          printf 'SPEEDCTL_HOME=%s\nSPEEDSCALE_HOME=%s\n' "$config_dir" "$config_dir" >> "$GITHUB_ENV"
+      - name: Connect to cluster
+        id: connect
+        run: ./quality/scripts/connect-cluster.sh "$CLUSTER_NAME"
+      - name: Deploy isolated banking fixture
+        id: provision
+        timeout-minutes: 25
+        run: ./quality/scripts/manage-quality-namespace.sh create "$CLUSTER_NAME"
+      - name: Run proxymock regressions
+        if: inputs.proxymock_regression && !inputs.cloud_load_only && !inputs.cd_only
+        run: |
+          failed=0
+          for service in accounts ai fraud gateway notification transactions user; do
+            echo "::group::Proxymock banking-$service"
+            timeout --kill-after=30s 20m ./quality/scripts/run-proxymock-scenario.sh "$CLUSTER_NAME" "banking-$service" || failed=1
+            echo '::endgroup::'
+          done
+          exit "$failed"
       - name: Run CD replays
-        if: '!inputs.cloud_load_only'
+        if: "!cancelled() && steps.provision.outcome == 'success' && !inputs.cloud_load_only"
         timeout-minutes: 90
+        run: ./quality/scripts/run-replay.sh "$CLUSTER_NAME"
+      - name: Run Cloud and proxymock load
+        if: "!cancelled() && steps.provision.outcome == 'success' && !inputs.cd_only"
+        timeout-minutes: 75
         env:
-          SPEEDCTL_HOME: ${{ runner.temp }}/speedctl
-          SPEEDSCALE_HOME: ${{ runner.temp }}/speedctl
-        run: ./quality/scripts/run-replay.sh ${{ inputs.cluster }}
+          RUN_PROXYMOCK_LOAD: ${{ !inputs.cloud_load_only }}
+        run: ./quality/scripts/run-cloud-load.sh "$CLUSTER_NAME"
+      - name: Show isolated fixture state
+        if: failure() && steps.connect.outcome == 'success'
+        run: kubectl -n "$QUALITY_REPLAY_NAMESPACE" get deployment,pod,job,pvc,trafficreplay --ignore-not-found
+      - name: Delete isolated banking fixture
+        if: always() && steps.connect.outcome == 'success'
+        timeout-minutes: 6
+        run: ./quality/scripts/manage-quality-namespace.sh delete "$CLUSTER_NAME"
+      - name: Upload proxymock regression reports
+        if: always() && steps.provision.outcome == 'success' && inputs.proxymock_regression && !inputs.cloud_load_only && !inputs.cd_only
+        uses: actions/upload-artifact@v7
+        with:
+          name: proxymock-ci-${{ inputs.cluster }}-${{ github.run_attempt }}
+          path: quality/proxymock-reports/${{ inputs.cluster }}/*.json
+          if-no-files-found: error
+          retention-days: 90
       - name: Upload CD replay reports
-        if: always() && !inputs.cloud_load_only
+        if: always() && steps.provision.outcome == 'success' && !inputs.cloud_load_only
         uses: actions/upload-artifact@v7
         with:
           name: cd-replay-${{ inputs.cluster }}
           path: quality/replay-reports/${{ inputs.cluster }}/
           if-no-files-found: error
           retention-days: 90
-      - name: Run Cloud and proxymock load
-        if: '!cancelled()'
-        timeout-minutes: 75
-        env:
-          SPEEDCTL_HOME: ${{ runner.temp }}/speedctl
-          SPEEDSCALE_HOME: ${{ runner.temp }}/speedctl
-          RUN_PROXYMOCK_LOAD: ${{ !inputs.cloud_load_only }}
-        run: ./quality/scripts/run-cloud-load.sh ${{ inputs.cluster }}
       - name: Upload Cloud reports and logs
-        if: always()
+        if: always() && steps.provision.outcome == 'success' && !inputs.cd_only
         uses: actions/upload-artifact@v7
         with:
           name: cloud-load-${{ inputs.cluster }}
@@ -76,7 +115,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Upload proxymock load reports
-        if: always() && !inputs.cloud_load_only
+        if: always() && steps.provision.outcome == 'success' && !inputs.cloud_load_only && !inputs.cd_only
         uses: actions/upload-artifact@v7
         with:
           name: load-${{ inputs.cluster }}

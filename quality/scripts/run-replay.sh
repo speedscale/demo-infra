@@ -158,6 +158,7 @@ declare -a canary_namespaces
 
 for f in "${replay_files[@]}"; do
   ns=$(awk '$1=="namespace:" {gsub(/["'"'"']/, "", $2); print $2; exit}' "$f")
+  ns=${QUALITY_REPLAY_NAMESPACE:-$ns}
   if [ -n "$ns" ] && [ -z "${seen_namespaces[$ns]:-}" ]; then
     seen_namespaces[$ns]=1
     canary_namespaces+=("$ns")
@@ -179,7 +180,7 @@ replay_service_target() {
   local file=$1 service port namespace name
   service=$(get_config_value "$file" service)
   port=$(get_config_value "$file" servicePort)
-  namespace=$(get_config_value "$file" namespace)
+  namespace=${QUALITY_REPLAY_NAMESPACE:-$(get_config_value "$file" namespace)}
   name=$(get_config_value "$file" name)
   if [ -z "$service" ] || [ -z "$namespace" ] || [ -z "$name" ] || [[ ! "$port" =~ ^[1-9][0-9]{0,4}$ ]] || [ "$port" -gt 65535 ]; then
     error "Invalid or missing replay Service target in $file" >&2
@@ -390,7 +391,7 @@ check_mock_utilization() {
 for f in "${replay_files[@]}"; do
   name=$(get_config_value "$f" "name")
   workload=$(get_config_value "$f" "workload")
-  namespace=$(get_config_value "$f" "namespace")
+  namespace=${QUALITY_REPLAY_NAMESPACE:-$(get_config_value "$f" "namespace")}
   snapshot_id=$(get_config_value "$f" "snapshotID")
   dev_snapshot_id=$(get_config_value "$f" "devSnapshotID")
   staging_snapshot_id=$(get_config_value "$f" "stagingSnapshotID")

@@ -62,7 +62,7 @@ start_service_port_forward() {
 }
 
 name=$(get_config_value "$CONFIG_FILE" "name")
-namespace=$(get_config_value "$CONFIG_FILE" "namespace")
+namespace=${QUALITY_REPLAY_NAMESPACE:-$(get_config_value "$CONFIG_FILE" "namespace")}
 snapshot_id=$(get_config_value "$CONFIG_FILE" "snapshotID")
 dev_snapshot_id=$(get_config_value "$CONFIG_FILE" "devSnapshotID")
 staging_snapshot_id=$(get_config_value "$CONFIG_FILE" "stagingSnapshotID")

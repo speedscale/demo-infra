@@ -3,6 +3,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cluster=${1:-}
+namespace=${QUALITY_REPLAY_NAMESPACE:-banking-replay}
 case "$cluster" in
   dev-decoy) app_url=https://dev.speedscale.com ;;
   staging-decoy) app_url=https://staging2.speedscale.com ;;
@@ -21,10 +22,10 @@ cleanup() {
 trap cleanup EXIT
 all_released=true
 release_start=$(date +%s)
-while ! "$SCRIPT_DIR/check-replay-released.sh" banking-replay banking-gateway; do
+while ! "$SCRIPT_DIR/check-replay-released.sh" "$namespace" banking-gateway; do
   if [ $(( $(date +%s) - release_start )) -ge "${REPLAY_RELEASE_TIMEOUT_SECONDS:-300}" ]; then
     echo 'Cloud load stopped: previous replay workloads have not been restored.' >&2
-    "$SCRIPT_DIR/describe-replay-release.sh" banking-replay | tee "$root/restoration-blockers.json" || true
+    "$SCRIPT_DIR/describe-replay-release.sh" "$namespace" | tee "$root/restoration-blockers.json" || true
     exit 1
   fi
   sleep "${REPLAY_RELEASE_CHECK_INTERVAL:-5}"
