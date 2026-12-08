@@ -91,6 +91,7 @@ elif "get" in args and "pods" in args:
         rollouts = [(index, call) for index, call in enumerate(calls) if "status" in call]
         self.assertEqual(len(rollouts), 2)
         self.assertEqual(rollouts[0][1][-2:], ["deployments", "--timeout=21m"])
+        self.assertEqual(rollouts[1][1][-1], "--timeout=10m")
         self.assertTrue(rollouts[0][0] < patches[0][0])
         self.assertTrue(patches[2][0] < restart < patches[3][0])
         self.assertTrue(restart < rollouts[1][0] < patches[3][0])

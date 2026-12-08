@@ -61,7 +61,7 @@ jobs:
         run: ./quality/scripts/connect-cluster.sh "$CLUSTER_NAME"
       - name: Deploy isolated banking fixture
         id: provision
-        timeout-minutes: 35
+        timeout-minutes: 40
         run: ./quality/scripts/manage-quality-namespace.sh create "$CLUSTER_NAME"
       - name: Run proxymock regressions
         if: inputs.proxymock_regression && !inputs.cloud_load_only && !inputs.cd_only
