@@ -57,29 +57,3 @@ spec:
     backendRefs:
     - name: jaeger
       port: 16686
-# Replay Lab public snapshot webhook endpoints. Keep the dashboard and API private.
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: replay-lab
-  namespace: replay-lab
-spec:
-  parentRefs:
-  - name: apex-gateway
-    namespace: istio-system
-  hostnames:
-  - replay-lab-dev.trafficreplay.com
-  rules:
-  - matches:
-    - path:
-        type: Exact
-        value: /healthz
-    - path:
-        type: Exact
-        value: /readyz
-    - path:
-        type: PathPrefix
-        value: /webhooks
-    backendRefs:
-    - name: replay-lab-control
-      port: 80
