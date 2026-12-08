@@ -76,7 +76,7 @@ metadata:
 EOF_NAMESPACE
 
 kubectl_cluster -n "$namespace" apply -f "$workdir/resources.yaml"
-kubectl_cluster -n "$namespace" rollout status deployments --timeout=10m
+kubectl_cluster -n "$namespace" rollout status deployments --timeout=21m
 
 # Replays can mock Postgres. Run Flyway only while the fixture uses the real database.
 migrated_deployments=()

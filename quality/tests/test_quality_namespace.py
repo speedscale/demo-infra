@@ -88,7 +88,12 @@ elif "get" in args and "pods" in args:
         for _, call in patches[:-1]:
             self.assertIn('{"data":{"SPRING_FLYWAY_ENABLED":"false"}}', call)
         restart = next(index for index, call in enumerate(calls) if "restart" in call)
+        rollouts = [(index, call) for index, call in enumerate(calls) if "status" in call]
+        self.assertEqual(len(rollouts), 2)
+        self.assertEqual(rollouts[0][1][-2:], ["deployments", "--timeout=21m"])
+        self.assertTrue(rollouts[0][0] < patches[0][0])
         self.assertTrue(patches[2][0] < restart < patches[3][0])
+        self.assertTrue(restart < rollouts[1][0] < patches[3][0])
         self.assertEqual(calls[-1][0:2], ["--context", "do-nyc1-dev-decoy"])
         self.assertIn(NAMESPACE, calls[-1])
 

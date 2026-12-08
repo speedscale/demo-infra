@@ -9,6 +9,25 @@ patches:
       metadata:
         name: banking-replay
       $patch: delete
+  # Allow node provisioning before a cold fixture rollout reaches its deadline.
+  - target:
+      kind: Deployment
+    patch: |-
+      - op: add
+        path: /spec/progressDeadlineSeconds
+        value: 1200
+  # Migration restarts must fit on the same capacity as the initial fixture.
+  - target:
+      kind: Deployment
+      name: banking-(accounts|transactions|user)
+    patch: |-
+      - op: add
+        path: /spec/strategy
+        value:
+          type: RollingUpdate
+          rollingUpdate:
+            maxSurge: 0
+            maxUnavailable: 1
   - target:
       kind: Deployment
       name: banking-gateway
