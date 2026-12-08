@@ -2,7 +2,7 @@ name: Daily Quality Replays
 
 on:
   schedule:
-    - cron: '0 6 * * *'  # 6am UTC daily
+    - cron: '37 5 * * *'  # Avoid GitHub Actions load at the top of the hour.
   workflow_dispatch:
     inputs:
       cluster:
