@@ -25,6 +25,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   cluster:
@@ -33,13 +34,20 @@ jobs:
     timeout-minutes: 355
     env:
       CLUSTER_NAME: ${{ inputs.cluster }}
-      QUALITY_REPLAY_NAMESPACE: banking-ci-${{ github.run_id }}-${{ github.run_attempt }}
+      QUALITY_REPLAY_NAMESPACE: ${{ inputs.cluster == 'staging-eks' && 'banking-ci-staging' || format('banking-ci-{0}-{1}', github.run_id, github.run_attempt) }}
     steps:
       - uses: actions/checkout@v7
       - name: Install doctl
+        if: inputs.cluster != 'staging-eks'
         uses: digitalocean/action-doctl@v2
         with:
           token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+      - name: Authenticate to dev EKS
+        if: inputs.cluster == 'staging-eks'
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.STAGING_REPLAY_AWS_ROLE_ARN }}
+          aws-region: us-east-1
       - name: Install speedctl
         timeout-minutes: 5
         run: ./quality/scripts/install-latest-tool.sh speedctl
@@ -58,6 +66,8 @@ jobs:
           printf 'SPEEDCTL_HOME=%s\nSPEEDSCALE_HOME=%s\n' "$config_dir" "$config_dir" >> "$GITHUB_ENV"
       - name: Connect to cluster
         id: connect
+        env:
+          STAGING_REPLAY_AWS_CLUSTER_NAME: ${{ vars.STAGING_REPLAY_AWS_CLUSTER_NAME }}
         run: ./quality/scripts/connect-cluster.sh "$CLUSTER_NAME"
       - name: Deploy isolated banking fixture
         id: provision

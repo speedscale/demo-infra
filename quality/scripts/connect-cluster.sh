@@ -8,6 +8,12 @@ if [ -z "$CLUSTER_NAME" ]; then
   exit 1
 fi
 
+if [ "$CLUSTER_NAME" = staging-eks ]; then
+  aws eks update-kubeconfig --region us-east-1 \
+    --name "${STAGING_REPLAY_AWS_CLUSTER_NAME:?Set STAGING_REPLAY_AWS_CLUSTER_NAME}" --alias staging-eks
+  exit
+fi
+
 MAX_RETRIES=10
 RETRY_COUNT=0
 SUCCESS=false

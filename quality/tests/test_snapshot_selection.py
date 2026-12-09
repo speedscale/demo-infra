@@ -21,7 +21,7 @@ class SnapshotSelectionTest(unittest.TestCase):
         return result.stdout
 
     def test_load_uses_repeatable_fixture_in_both_clusters(self):
-        for cluster in ('dev-decoy', 'staging-decoy'):
+        for cluster in ('dev-decoy', 'staging-decoy', 'staging-eks'):
             for service, profile, snapshot in (
                 ('banking-gateway', 'gateway-ramp', '4f2b0637-f69d-4787-8f11-24cecc812cb2'),
                 ('banking-ai', 'ai-soak', '35ae88c7-f4c2-4d56-89c3-0b645c7d8e11'),
@@ -48,9 +48,10 @@ class SnapshotSelectionTest(unittest.TestCase):
         for config in (QUALITY / 'speedctl-replay').glob('*.yaml'):
             fields = dict(line.split(': ', 1) for line in config.read_text().splitlines()
                           if ': ' in line and not line.startswith('#'))
-            with self.subTest(service=config.stem):
-                self.assertEqual(self.select('staging-decoy', config.stem),
-                                 fields.get('stagingProxymockSnapshotID', fields.get('stagingSnapshotID', fields['snapshotID'])))
+            snapshot = fields.get('stagingProxymockSnapshotID', fields.get('stagingSnapshotID', fields['snapshotID']))
+            for cluster in ('staging-decoy', 'staging-eks'):
+                with self.subTest(cluster=cluster, service=config.stem):
+                    self.assertEqual(self.select(cluster, config.stem), snapshot)
 
 
 if __name__ == '__main__':

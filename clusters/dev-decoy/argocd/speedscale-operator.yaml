@@ -35,6 +35,10 @@ spec:
               dlp_config_id: banking-app-keys
               filter_rule: standard
               otel_endpoint: http://otel-collector.byoc-s3.svc.cluster.local:4317
+            byoc_partners:
+              dlp_config_id: banking-app-keys
+              filter_rule: standard
+              otel_endpoint: http://partner-trace-router.observability.svc.cluster.local:5317
           resources:
             limits:
               cpu: "2"

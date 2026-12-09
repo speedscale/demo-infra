@@ -10,12 +10,16 @@ on:
       SPEEDCTL_STAGING_CONFIG:
         required: true
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   replay:
     strategy:
       fail-fast: false
       matrix:
-        cluster: [dev-decoy, staging-decoy]
+        cluster: ${{ fromJSON(vars.STAGING_REPLAY_CLUSTER == 'staging-eks' && '["dev-decoy","staging-eks"]' || '["dev-decoy","staging-decoy"]') }}
     uses: ./.github/workflows/quality-cluster.yaml
     with:
       cluster: ${{ matrix.cluster }}

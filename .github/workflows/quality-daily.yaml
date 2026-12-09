@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       cluster:
-        description: 'Cluster to replay (or "all")'
+        description: 'Replay target (dev-decoy, staging-decoy, staging-eks, or all)'
         default: 'all'
       cloud_load_only:
         description: 'Run only Speedscale Cloud load scenarios'
@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 # Keep operator deployments from changing the cluster during a quality run.
 concurrency:
@@ -74,9 +75,10 @@ jobs:
     needs: validate-scheduled-run
     if: >-
       needs.validate-scheduled-run.outputs.should-run == 'true' &&
-      (github.event_name != 'workflow_dispatch' || inputs.cluster == 'all' || inputs.cluster == 'staging-decoy')
+      (github.event_name != 'workflow_dispatch' || inputs.cluster == 'all' ||
+        inputs.cluster == 'staging-decoy' || inputs.cluster == 'staging-eks')
     uses: ./.github/workflows/quality-cluster.yaml
     with:
-      cluster: staging-decoy
+      cluster: ${{ (inputs.cluster == 'staging-eks' || (inputs.cluster != 'staging-decoy' && vars.STAGING_REPLAY_CLUSTER == 'staging-eks')) && 'staging-eks' || 'staging-decoy' }}
       cloud_load_only: ${{ inputs.cloud_load_only || false }}
     secrets: inherit

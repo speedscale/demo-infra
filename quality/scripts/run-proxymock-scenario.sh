@@ -79,7 +79,7 @@ case "$CLUSTER_NAME" in
     [ -n "$dev_snapshot_id" ] && snapshot_id="$dev_snapshot_id"
     [ -n "$dev_proxymock_snapshot_id" ] && snapshot_id="$dev_proxymock_snapshot_id"
     ;;
-  staging-decoy)
+  staging-decoy|staging-eks)
     [ -n "$staging_snapshot_id" ] && snapshot_id="$staging_snapshot_id"
     [ -n "$staging_proxymock_snapshot_id" ] && snapshot_id="$staging_proxymock_snapshot_id"
     ;;

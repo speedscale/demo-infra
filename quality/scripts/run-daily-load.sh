@@ -4,8 +4,8 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 CLUSTER=${1:-}
 case "$CLUSTER" in
-  dev-decoy|staging-decoy) ;;
-  *) echo "Usage: $0 <dev-decoy|staging-decoy>" >&2; exit 1 ;;
+  dev-decoy|staging-decoy|staging-eks) ;;
+  *) echo "Usage: $0 <dev-decoy|staging-decoy|staging-eks>" >&2; exit 1 ;;
 esac
 
 if [ "${PROXYMOCK_LOAD_PROTECTED:-false}" != true ]; then

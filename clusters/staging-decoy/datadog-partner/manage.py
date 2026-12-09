@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in Datadog export for the staging banking demo. Requires PyYAML."""
+"""Opt-in Datadog export for the banking demo. Requires PyYAML."""
 
 import argparse
 import base64
@@ -44,7 +44,7 @@ def route_enabled(context):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["install", "remove", "status"])
-    parser.add_argument("--context", required=True)
+    parser.add_argument("--context", choices=("do-nyc1-dev-decoy", "do-nyc1-staging-decoy"), required=True)
     parser.add_argument(
         "--partner-account-verified",
         action="store_true",
@@ -55,8 +55,6 @@ def main():
     parser.add_argument("--gcs-region", default="us-central1")
     parser.add_argument("--gcs-credentials-secret", default="datadog-partner-gcs")
     args = parser.parse_args()
-    if args.context != "do-nyc1-staging-decoy":
-        parser.error("This demo is scoped to do-nyc1-staging-decoy")
     if args.action == "status":
         print(kubectl(args.context, "get", "deployment/" + NAME, "--ignore-not-found"))
         print("Datadog route: " + ("on" if route_enabled(args.context) else "off"))
@@ -153,7 +151,11 @@ def main():
                     "apiVersion": "v1",
                     "kind": "ConfigMap",
                     "metadata": metadata,
-                    "data": {"collector.yaml": (HERE / "collector.yaml").read_text()},
+                    "data": {
+                        "collector.yaml": (HERE / "collector.yaml").read_text().replace(
+                            "staging-decoy", args.context.removeprefix("do-nyc1-")
+                        )
+                    },
                 },
                 {
                     "apiVersion": "v1",

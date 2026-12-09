@@ -23,6 +23,16 @@ class RouterTests(unittest.TestCase):
         self.assertNotIn("otlp/original", config["service"]["pipelines"]["metrics"]["exporters"])
         self.assertIn("nop/metrics", config["service"]["pipelines"]["metrics"]["exporters"])
 
+    def test_dev_router_starts_with_all_vendors_off_and_filters_captures(self):
+        config = render.build_dev_config(self.destinations)
+        for destination in self.destinations:
+            self.assertFalse(manage.configured(config, destination))
+        pipeline = config["service"]["pipelines"]["logs/captures"]
+        self.assertIn("filter/banking-captures", pipeline["processors"])
+        self.assertEqual(pipeline["exporters"], ["nop/captures"])
+        self.assertTrue(self.by_name["dynatrace"]["enabled"])
+        self.assertTrue(self.by_name["newrelic"]["enabled"])
+
     def test_toggle_preserves_other_vendors_and_signal_choices(self):
         config = render.build_config(self.destinations)
         render.set_destination(config, self.by_name["newrelic"], True)

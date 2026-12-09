@@ -150,6 +150,8 @@ for offset, (name, path, pipeline_name) in enumerate(TARGETS):
                 "--rm",
                 "--user",
                 "0",
+                "-e",
+                "PARTNER_DEPLOYMENT_CLUSTER=test-decoy",
                 "-p",
                 f"127.0.0.1:{port}:4318",
                 "-v",

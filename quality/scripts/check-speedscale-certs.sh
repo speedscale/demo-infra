@@ -17,18 +17,23 @@ umask 077
 # Java applications use speedscale-jks separately from the PEM bundle. Both must
 # trust the namespace signing certificate.
 #
-# Usage: check-speedscale-certs.sh <namespace> [<namespace>...]
+# Usage: check-speedscale-certs.sh [--namespace-only] <namespace> [<namespace>...]
 # Assumes kubectl already points at the target cluster (connect-cluster.sh).
 # Requires JDK 11+ when a Java truststore exists.
 
+namespace_only=false
+if [ "${1:-}" = --namespace-only ]; then
+  namespace_only=true
+  shift
+fi
 if [ $# -lt 1 ]; then
-  echo "Usage: $0 <namespace> [<namespace>...]"
+  echo "Usage: $0 [--namespace-only] <namespace> [<namespace>...]"
   exit 1
 fi
 
 fail=0
 
-if ! kubectl get secret speedscale-certs -n speedscale >/dev/null 2>&1; then
+if [ "$namespace_only" = false ] && ! kubectl get secret speedscale-certs -n speedscale >/dev/null 2>&1; then
   echo "FAIL: secret speedscale/speedscale-certs is missing." >&2
   echo "      The operator cannot provision TLS-out and will crash-loop on restart." >&2
   echo "      Fix: sync the speedscale-operator ArgoCD app (PreSync hooks recreate it), then restart the operator." >&2

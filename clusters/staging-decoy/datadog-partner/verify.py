@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify a captured banking request and its real APM trace in the partner account."""
 
+import argparse
 import json
 import os
 import urllib.parse
@@ -46,8 +47,11 @@ def search(signal, query):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cluster", choices=("dev-decoy", "staging-decoy"), default="staging-decoy")
+    args = parser.parse_args()
     logs = search(
-        "logs", "env:partner-demo @deployment.cluster:staging-decoy @otel.trace_id:*"
+        "logs", f"env:partner-demo @deployment.cluster:{args.cluster} @otel.trace_id:*"
     )
     for row in logs:
         log = row["attributes"]

@@ -39,7 +39,7 @@ case "$CLUSTER_NAME" in
   dev-decoy)
     [ -n "$dev_snapshot_id" ] && snapshot_id="$dev_snapshot_id"
     ;;
-  staging-decoy)
+  staging-decoy|staging-eks)
     [ -n "$staging_snapshot_id" ] && snapshot_id="$staging_snapshot_id"
     ;;
 esac

@@ -77,6 +77,43 @@ spec:
                 metadata:
                   annotations:
                     capture.speedscale.com/ignore-ports: ""
+        - target:
+            kind: ConfigMap
+            name: banking-user-config
+          patch: &grpc-otel-endpoint |-
+            - op: replace
+              path: /data/OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://partner-trace-router.observability:4317
+        - target:
+            kind: ConfigMap
+            name: banking-accounts-config
+          patch: *grpc-otel-endpoint
+        - target:
+            kind: ConfigMap
+            name: banking-transactions-config
+          patch: *grpc-otel-endpoint
+        - target:
+            kind: ConfigMap
+            name: banking-gateway-config
+          patch: *grpc-otel-endpoint
+        - target:
+            kind: ConfigMap
+            name: banking-sim-config
+          patch: *grpc-otel-endpoint
+        - target:
+            kind: ConfigMap
+            name: banking-frontend-config
+          patch: |-
+            - op: replace
+              path: /data/OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://partner-trace-router.observability:4318/v1/traces
+        - target:
+            kind: ConfigMap
+            name: banking-ai-config
+          patch: |-
+            - op: replace
+              path: /data/OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://partner-trace-router.observability:4318
   destination:
     server: https://kubernetes.default.svc
     namespace: banking-app

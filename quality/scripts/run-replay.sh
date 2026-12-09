@@ -7,6 +7,8 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 CLUSTER_NAME=${1:-}
 REPLAY_FILTER=${2:-all}
 CLOUD_LOAD_PROFILE=${3:-}
+REPLAY_CLUSTER="$CLUSTER_NAME"
+if [ "$CLUSTER_NAME" = staging-eks ]; then REPLAY_CLUSTER=dev; fi
 replay_override_args=()
 if [ -n "$CLOUD_LOAD_PROFILE" ]; then
   case "$CLOUD_LOAD_PROFILE:$REPLAY_FILTER" in
@@ -165,7 +167,11 @@ for f in "${replay_files[@]}"; do
   fi
 done
 info "Checking Speedscale cert trust in: ${canary_namespaces[*]}"
-"$SCRIPT_DIR/check-speedscale-certs.sh" "${canary_namespaces[@]}"
+cert_check_flags=()
+if [ "$CLUSTER_NAME" = staging-eks ]; then
+  cert_check_flags+=(--namespace-only)
+fi
+"$SCRIPT_DIR/check-speedscale-certs.sh" "${cert_check_flags[@]}" "${canary_namespaces[@]}"
 
 # --- launch and monitor replays ---
 declare -A report_ids
@@ -406,6 +412,7 @@ for f in "${replay_files[@]}"; do
   run_id="${GITHUB_RUN_ID:-local}"
   run_attempt="${GITHUB_RUN_ATTEMPT:-1}"
   cluster_tag="${CLUSTER_NAME%-decoy}"
+  if [ "$CLUSTER_NAME" = staging-eks ]; then cluster_tag=staging; fi
   workload_tag="${name#banking-}"
   build_tag="${CLOUD_LOAD_PROFILE:+ql:}${CLOUD_LOAD_PROFILE:-qd}:${cluster_tag}:${workload_tag}:${run_id}.${run_attempt}"
 
@@ -413,7 +420,7 @@ for f in "${replay_files[@]}"; do
     dev-decoy)
       [ -n "$dev_snapshot_id" ] && snapshot_id="$dev_snapshot_id"
       ;;
-    staging-decoy)
+    staging-decoy|staging-eks)
       [ -n "$staging_snapshot_id" ] && snapshot_id="$staging_snapshot_id"
       ;;
   esac
@@ -461,7 +468,7 @@ for f in "${replay_files[@]}"; do
       # they hit the real (restored) dependency -- Path B uses 'host:banking-postgres'
       # so the SUT reads the fixture DB while HTTP deps stay mocked.
       output=$(speedctl_cmd infra replay \
-        --cluster "$CLUSTER_NAME" \
+        --cluster "$REPLAY_CLUSTER" \
         --namespace "$namespace" \
         --service "$workload" \
         "${route_args[@]}" \

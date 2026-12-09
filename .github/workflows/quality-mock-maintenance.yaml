@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cluster: [dev-decoy, staging-decoy]
+        cluster: ${{ fromJSON(vars.STAGING_REPLAY_CLUSTER == 'staging-eks' && '["dev-decoy"]' || '["dev-decoy","staging-decoy"]') }}
     steps:
       - uses: actions/checkout@v7
       - name: Install doctl
