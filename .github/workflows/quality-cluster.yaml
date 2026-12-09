@@ -61,7 +61,7 @@ jobs:
         run: ./quality/scripts/connect-cluster.sh "$CLUSTER_NAME"
       - name: Deploy isolated banking fixture
         id: provision
-        timeout-minutes: 25
+        timeout-minutes: 40
         run: ./quality/scripts/manage-quality-namespace.sh create "$CLUSTER_NAME"
       - name: Run proxymock regressions
         if: inputs.proxymock_regression && !inputs.cloud_load_only && !inputs.cd_only
@@ -85,7 +85,9 @@ jobs:
         run: ./quality/scripts/run-cloud-load.sh "$CLUSTER_NAME"
       - name: Show isolated fixture state
         if: failure() && steps.connect.outcome == 'success'
-        run: kubectl -n "$QUALITY_REPLAY_NAMESPACE" get deployment,pod,job,pvc,trafficreplay --ignore-not-found
+        run: |
+          kubectl -n "$QUALITY_REPLAY_NAMESPACE" --request-timeout=10s get events --sort-by=.metadata.creationTimestamp || true
+          kubectl -n "$QUALITY_REPLAY_NAMESPACE" get deployment,pod,job,pvc,trafficreplay --ignore-not-found
       - name: Delete isolated banking fixture
         if: always() && steps.connect.outcome == 'success'
         timeout-minutes: 6
