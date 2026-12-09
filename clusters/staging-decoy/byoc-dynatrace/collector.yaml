@@ -22,8 +22,6 @@ spec:
           image: otel/opentelemetry-collector-contrib:0.160.0@sha256:799dc6cf12c96192af37b5bdba804da8c10b3bc563b43cb90c3f3c58d9572ad6
           args: ["--config=/etc/otel/otel.yaml"]
           env:
-            - name: PARTNER_DEPLOYMENT_CLUSTER
-              value: staging-decoy
             - name: DT_OTLP_ENDPOINT
               valueFrom:
                 secretKeyRef:

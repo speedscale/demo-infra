@@ -35,7 +35,7 @@ processors:
         value: partner-demo
         action: upsert
       - key: deployment.cluster
-        value: ${env:PARTNER_DEPLOYMENT_CLUSTER}
+        value: staging-decoy
         action: upsert
       - key: service.namespace
         value: banking-app

@@ -2,7 +2,6 @@
 """Render the partner router from the vendor destination registry."""
 
 import argparse
-from copy import deepcopy
 import json
 from pathlib import Path
 
@@ -99,21 +98,6 @@ def build_config(destinations):
     return config
 
 
-def build_dev_config(destinations):
-    destinations = deepcopy(destinations)
-    for destination in destinations:
-        destination["enabled"] = False
-    config = build_config(destinations)
-    config["processors"]["filter/banking-captures"] = {
-        "error_mode": "propagate",
-        "logs": {"log_record": ['not IsMap(log.body) or log.body["namespace"] != "banking-app"']},
-    }
-    config["service"]["pipelines"]["logs/captures"]["processors"].insert(
-        1, "filter/banking-captures"
-    )
-    return config
-
-
 def set_destination(config, destination, enabled):
     key = "otlp/" + destination["name"]
     if enabled:
@@ -139,14 +123,9 @@ def serialize(config):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--dev-decoy", action="store_true")
     args = parser.parse_args()
-    if args.dev_decoy:
-        rendered = serialize(build_dev_config(load_destinations()))
-        target = HERE.parents[1] / "dev-decoy" / "partner-telemetry" / "otel.yaml"
-    else:
-        rendered = serialize(build_config(load_destinations()))
-        target = HERE / "otel.yaml"
+    rendered = serialize(build_config(load_destinations()))
+    target = HERE / "otel.yaml"
     if args.check:
         if target.read_text() != rendered:
             parser.error("otel.yaml is stale; run render.py")

@@ -1,6 +1,6 @@
-# Optional Datadog partner demo
+# Optional staging Datadog partner demo
 
-Use the continuously running microsvc banking app on `do-nyc1-dev-decoy` or `do-nyc1-staging-decoy`. A dedicated collector archives traced HTTP RRPairs in GCS and sends only capture links plus application APM spans to the Datadog partner account. Existing Jaeger, Loki, Prometheus, and unrelated collector pipelines remain attached.
+Use the continuously running microsvc banking app on `do-nyc1-staging-decoy`. A dedicated collector archives traced HTTP RRPairs in GCS and sends only capture links plus application APM spans to the Datadog partner account. Existing Jaeger, Loki, Prometheus, and unrelated collector pipelines remain attached.
 
 Application code belongs in microsvc. Customer retrieval/replay scripts and templates belong in speedscale-byoc. This directory owns deployment and lifecycle controls.
 

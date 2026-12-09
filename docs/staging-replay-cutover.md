@@ -1,4 +1,4 @@
-# Staging replay and partner demo cutover
+# Staging replay cutover
 
 The staging tenant stays at `staging2.speedscale.com`. Its inspector named `dev` runs on the AWS dev EKS cluster. The `staging-eks` quality target keeps the staging fixtures and tenant credentials. The existing dev-decoy checks continue to exercise the demo operator version deployed by this repository. The EKS staging checks exercise the operator version installed by the dev infrastructure release.
 
@@ -9,12 +9,8 @@ The staging tenant stays at `staging2.speedscale.com`. Its inspector named `dev`
 3. Dispatch **Daily Quality Replays** on the main branch with target `staging-eks`. Require a successful fixture rollout, CD reports and Cloud and proxymock load reports. Verify the reports select the staging tenant and EKS `dev` inspector, then verify fixture cleanup.
 4. Set repository variable `STAGING_REPLAY_CLUSTER` to `staging-eks`. The next scheduled replays and post-deploy replays use EKS. The standing mock refresh continues on dev-decoy. Confirm a scheduled run and verify the deploy matrix skips staging-decoy. Clear the variable to return to the previous route while that cluster still exists.
 
-## Validate the partner destinations
-
-The dev-decoy router receives application telemetry from the banking namespace and DLP-filtered captures from the forwarder. Its capture pipeline drops records outside `banking-app`. The vendor destinations start disabled. Provision the existing dedicated vendor credentials in the destination namespaces and verify each account before enabling its route. Use the partner router manager with `--context do-nyc1-dev-decoy`. For Datadog, also use a dedicated GCS writer, the explicit partner API key, app key and site, and `verify.py --cluster dev-decoy`. Preserve the existing archive bucket.
-
-Generate a fresh synthetic banking request and verify the associated traces and capture evidence in New Relic, Dynatrace and Datadog. Confirm the dev banking route continues to serve, and disable the Datadog route after verification so it does not archive continuous traffic.
-
 ## Verify retirement
 
-Retire the DigitalOcean cluster after the scheduled replay and all three partner checks pass. Verify the replacement Grafana and Jaeger routes used for demos. Preserve any needed demo data and object storage, remove DNS records pointing to the old gateway, and verify the cluster, workers and load balancer are gone. Verify the dev demo and the next staging workflow after removal.
+The BYOC integrations are historical examples. Preserve their source and any required archived captures.
+
+Retire the DigitalOcean cluster after the full staging workflow and a scheduled replay pass on EKS. Preserve any needed demo data and object storage, remove DNS records pointing to the old gateway, and verify the cluster, workers and load balancer are gone. Verify the next staging workflow after removal.
