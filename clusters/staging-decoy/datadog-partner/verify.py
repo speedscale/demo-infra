@@ -58,7 +58,8 @@ def main():
         attrs = log.get("attributes", {})
         otel = attrs.get("otel", {})
         trace = otel.get("trace_id")
-        if not log.get("message", "").startswith(
+        capture_link = attrs.get("speedscale", {}).get("capture_url", log.get("message", ""))
+        if not capture_link.startswith(
             "https://console.cloud.google.com/storage/browser/"
         ):
             continue
