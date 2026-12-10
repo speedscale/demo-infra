@@ -394,7 +394,6 @@ for f in "${replay_files[@]}"; do
   namespace=${QUALITY_REPLAY_NAMESPACE:-$(get_config_value "$f" "namespace")}
   snapshot_id=$(get_config_value "$f" "snapshotID")
   dev_snapshot_id=$(get_config_value "$f" "devSnapshotID")
-  staging_snapshot_id=$(get_config_value "$f" "stagingSnapshotID")
   test_config_id=$(get_config_value "$f" "testConfigID")
   regression_snapshot_id=$(get_config_value "$f" "cloudRegressionSnapshotID")
   regression_transform=$(get_config_value "$f" "cloudRegressionTransform")
@@ -412,9 +411,6 @@ for f in "${replay_files[@]}"; do
   case "$CLUSTER_NAME" in
     dev-decoy)
       [ -n "$dev_snapshot_id" ] && snapshot_id="$dev_snapshot_id"
-      ;;
-    staging-decoy)
-      [ -n "$staging_snapshot_id" ] && snapshot_id="$staging_snapshot_id"
       ;;
   esac
   if [ -n "$CLOUD_LOAD_PROFILE" ]; then

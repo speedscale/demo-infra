@@ -84,10 +84,10 @@ else:
                        BLOCKED=str(blocked).lower(), FINISHED=str(finished).lower(), REPLAY_RELEASE_TIMEOUT_SECONDS='0',
                        REPLAY_ERROR_GRACE_MINUTES='0', REPLAY_CHECK_INTERVAL='0', REPLAY_RELEASE_CHECK_INTERVAL='0.01')
             env.pop('SPEEDCTL_CONFIG', None)
-            result = subprocess.run(['bash', str(scripts / 'run-cloud-load.sh'), 'staging-decoy'],
+            result = subprocess.run(['bash', str(scripts / 'run-cloud-load.sh'), 'dev-decoy'],
                                     env=env, capture_output=True, text=True, timeout=15)
             launches = [json.loads(line) for line in calls.read_text().splitlines()] if calls.exists() else []
-            summary = (quality / 'cloud-load-reports/staging-decoy/summary.md').read_text()
+            summary = (quality / 'cloud-load-reports/dev-decoy/summary.md').read_text()
             reports = list((quality / 'cloud-load-reports').glob('**/report.json'))
             return result, launches, summary, len(reports)
 
@@ -97,7 +97,7 @@ else:
         self.assertEqual(len(launches), 3)
         self.assertEqual(reports, 3)
         for args, profile in zip(launches, ('gateway-ramp','fraud-spike','ai-soak')):
-            self.assertEqual(args[args.index('--cluster')+1], 'staging-decoy')
+            self.assertEqual(args[args.index('--cluster')+1], 'dev-decoy')
             self.assertNotIn('--test-override', args)
             self.assertEqual(args[args.index('--test-config-id')+1], 'banking-cloud-load-'+profile)
             service = 'banking-' + profile.split('-')[0]
@@ -110,7 +110,7 @@ else:
                 expected = {'gateway-ramp': '4f2b0637-f69d-4787-8f11-24cecc812cb2',
                             'ai-soak': '35ae88c7-f4c2-4d56-89c3-0b645c7d8e11'}[profile]
                 self.assertEqual(args[args.index('--snapshot-id')+1], expected)
-        self.assertIn('https://staging2.speedscale.com/report/', summary)
+        self.assertIn('https://dev.speedscale.com/report/', summary)
         self.assertEqual(summary.count('| PASS |'), 3)
 
     def test_missed_goals_fail_but_all_scenarios_run(self):

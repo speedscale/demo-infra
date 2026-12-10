@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       cluster:
-        description: 'Cluster to replay (or "all")'
-        default: 'all'
+        description: 'Cluster to replay (dev-decoy or all)'
+        default: 'dev-decoy'
       cloud_load_only:
         description: 'Run only Speedscale Cloud load scenarios'
         type: boolean
@@ -67,16 +67,4 @@ jobs:
       cluster: dev-decoy
       cloud_load_only: ${{ inputs.cloud_load_only || false }}
       proxymock_regression: true
-    secrets: inherit
-
-  quality-staging:
-    name: Staging cluster quality
-    needs: validate-scheduled-run
-    if: >-
-      needs.validate-scheduled-run.outputs.should-run == 'true' &&
-      (github.event_name != 'workflow_dispatch' || inputs.cluster == 'all' || inputs.cluster == 'staging-decoy')
-    uses: ./.github/workflows/quality-cluster.yaml
-    with:
-      cluster: staging-decoy
-      cloud_load_only: ${{ inputs.cloud_load_only || false }}
     secrets: inherit

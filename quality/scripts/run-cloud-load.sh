@@ -6,8 +6,7 @@ cluster=${1:-}
 namespace=${QUALITY_REPLAY_NAMESPACE:-banking-replay}
 case "$cluster" in
   dev-decoy) app_url=https://dev.speedscale.com ;;
-  staging-decoy) app_url=https://staging2.speedscale.com ;;
-  *) echo "Usage: $0 <dev-decoy|staging-decoy>" >&2; exit 1 ;;
+  *) echo "Usage: $0 <dev-decoy>" >&2; exit 1 ;;
 esac
 root="$REPO_ROOT/quality/cloud-load-reports/$cluster"
 mkdir -p "$root"

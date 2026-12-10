@@ -14,12 +14,12 @@ if [[ ! "$namespace" =~ ^banking-ci-[0-9]+-[0-9]+$ ]]; then
   exit 1
 fi
 case "$cluster" in
-  dev-decoy|staging-decoy) ;;
+  dev-decoy) ;;
   *) echo "Invalid quality cluster: $cluster" >&2; exit 1 ;;
 esac
 case "$operation" in
   create|delete|render) ;;
-  *) echo "Usage: $0 {create|delete|render} {dev-decoy|staging-decoy}" >&2; exit 1 ;;
+  *) echo "Usage: $0 {create|delete|render} {dev-decoy}" >&2; exit 1 ;;
 esac
 
 render() {

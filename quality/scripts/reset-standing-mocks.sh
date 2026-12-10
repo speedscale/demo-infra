@@ -117,7 +117,7 @@ fi
 # ArgoCD selfHeal recreates these on its next refresh, often within the few
 # seconds the teardown takes; applying the saved manifests now makes the timing
 # deterministic and is a no-op once it has. kubectl apply is GET-then-POST, so
-# a selfHeal landing between the two fails with AlreadyExists (staging-decoy
+# a selfHeal landing between the two fails with AlreadyExists (the former staging cluster
 # 2026-09-09 through 2026-09-14); the retry patches the recreated object.
 apply_tr() {
   local f=$1 attempt

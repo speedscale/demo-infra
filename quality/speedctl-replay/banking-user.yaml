@@ -1,13 +1,12 @@
 name: banking-user
 workload: banking-user
 namespace: banking-replay
-# Captured 2026-09-04 on staging-decoy (sidecar capture) and pushed to both tenants.
+# Captured 2026-09-04 using sidecar capture and pushed to both tenants.
 # It includes banking-postgres, so registers and logins are served from the recording
 # and the leg stays deterministic across runs; an inbound-only capture passes once,
 # then every register replays as 409 and the responder sees nothing.
 snapshotID: c75078f4-852f-43e5-aedc-efc2a6de9adf
 devSnapshotID: c75078f4-852f-43e5-aedc-efc2a6de9adf
-stagingSnapshotID: c75078f4-852f-43e5-aedc-efc2a6de9adf
 devProxymockSnapshotID: 30546f66-7ea4-4893-be71-af818e568635
 testConfigID: banking-user-regression
 service: banking-user

@@ -27,7 +27,7 @@ each on the services it fits best. `quality/scripts/run-quality-mix.sh` runs it.
 # Path B services need a fixture captured paired with their snapshots:
 quality/scripts/db-fixture.sh capture /tmp/fix          # T0 start-state
 quality/scripts/capture-snapshots.sh 15m                # [T0, T0+15m] snapshots
-quality/scripts/run-quality-mix.sh staging-decoy /tmp/fix
+quality/scripts/run-quality-mix.sh dev-decoy /tmp/fix
 ```
 
 **Status:** mock-all + mock-the-DB(reads) are proven; the restore-fixture
@@ -55,10 +55,9 @@ A 15-minute capture of `banking-user` yields ~253 inbound requests **and ~1150
 Postgres RR-pairs** plus the external identity APIs (socure / netverify /
 haveibeenpwned) — the whole graph.
 
-## Prerequisites (already true on staging-decoy)
+## Prerequisites
 
-- `speedctl` + `proxymock` on PATH, pointed at the capturing tenant
-  (`elastic@staging`).
+- `speedctl` and `proxymock` on PATH, configured for the dev tenant.
 - The `banking-app` namespace services run Speedscale **capture sidecars**
   (`CAPTURE_MODE=proxy`, `TLS_OUT_UNWRAP=true`) — so inbound **and** outbound
   (incl. TLS-unwrapped DB) traffic is recorded continuously.
@@ -105,16 +104,16 @@ appear for `user`.
 Point the service at the new snapshot in
 `quality/speedctl-replay/banking-<svc>.yaml`:
 
-- `proxymockSnapshotID: <new-id>` — used by the **mock-all** replay path
+- `devProxymockSnapshotID: <new-id>` — used by the **mock-all** replay path
   (`run-proxymock-scenario.sh`). This is the deterministic gate.
-- (Optional) `stagingSnapshotID: <new-id>` — used by the in-cluster
+- (Optional) `devSnapshotID: <new-id>` — used by the in-cluster
   `speedctl infra replay` path, which still hits the **real** DB. Only
   deterministic if you also restore a matching DB fixture before each run.
 
 ### 4. Replay deterministically (mock-all)
 
 ```bash
-quality/scripts/run-proxymock-scenario.sh staging-decoy banking-<svc>
+quality/scripts/run-proxymock-scenario.sh dev-decoy banking-<svc>
 ```
 
 The proxymock path mocks the recorded outbound (Postgres, Kafka, external APIs)
@@ -141,7 +140,7 @@ The CI proxymock legs replay against the live `banking-replay` services, so a fr
 ## Refresh cadence
 
 Re-run step 1 whenever the daily gate starts showing data-drift failures (or on a
-schedule, e.g. weekly), and commit the new `proxymockSnapshotID`s. Because the
+schedule, e.g. weekly), and commit the new `devProxymockSnapshotID`s. Because the
 mock-all path is self-contained, a fresh capture fully resets determinism — no DB
 reseed required.
 

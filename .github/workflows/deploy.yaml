@@ -14,10 +14,6 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        cluster: [dev-decoy, staging-decoy]
     steps:
     - name: Checkout
       uses: actions/checkout@v7
@@ -28,15 +24,15 @@ jobs:
         token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
 
     - name: Connect to cluster
-      run: doctl kubernetes cluster kubeconfig save ${{ matrix.cluster }}
+      run: doctl kubernetes cluster kubeconfig save dev-decoy
 
     - name: Apply root ArgoCD Application
-      run: kubectl apply -f clusters/${{ matrix.cluster }}/argocd/demo-infra-apps.yaml
+      run: kubectl apply -f clusters/dev-decoy/argocd/demo-infra-apps.yaml
 
     - name: Apply SealedSecrets
       run: |
-        if [ -d "clusters/${{ matrix.cluster }}/sealed-secrets" ]; then
-          for f in clusters/${{ matrix.cluster }}/sealed-secrets/*.yaml; do
+        if [ -d "clusters/dev-decoy/sealed-secrets" ]; then
+          for f in clusters/dev-decoy/sealed-secrets/*.yaml; do
             ns=$(grep 'namespace:' "$f" | head -1 | awk '{print $2}')
             if [ -n "$ns" ]; then
               kubectl create namespace "$ns" --dry-run=client -o yaml | kubectl apply -f -
@@ -48,19 +44,19 @@ jobs:
 
     - name: Apply Gateway API resources
       run: |
-        if [ -d "clusters/${{ matrix.cluster }}/gateway" ]; then
-          kubectl apply -f clusters/${{ matrix.cluster }}/gateway/
+        if [ -d "clusters/dev-decoy/gateway" ]; then
+          kubectl apply -f clusters/dev-decoy/gateway/
         fi
 
     - name: Apply Istio config
       run: |
-        if [ -d "clusters/${{ matrix.cluster }}/istio-config" ]; then
-          kubectl apply -f clusters/${{ matrix.cluster }}/istio-config/
+        if [ -d "clusters/dev-decoy/istio-config" ]; then
+          kubectl apply -f clusters/dev-decoy/istio-config/
         fi
 
     - name: Wait for the deployed operator
       env:
-        CLUSTER_NAME: ${{ matrix.cluster }}
+        CLUSTER_NAME: dev-decoy
       run: |
         version="$(awk '$1 == "targetRevision:" { print $2 }' "clusters/$CLUSTER_NAME/argocd/speedscale-operator.yaml")"
         test -n "$version"

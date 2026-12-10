@@ -7,10 +7,9 @@ Cluster management, ArgoCD GitOps, and quality jobs for Speedscale demo clusters
 | Cluster | Provider | Apps |
 |---------|----------|------|
 | dev-decoy | DigitalOcean | microsvc, microsvc-replay, speedscale-operator |
-| staging-decoy | DigitalOcean | microsvc, microsvc-replay, speedscale-operator |
 | byoc-gcs-validation | GKE | microsvc, native capture, GCS archive, Datadog partner export |
 
-The [GKE partner demo](clusters/byoc-gcs-validation/microsvc/README.md) uses a pinned microsvc application base with deployment and collector configuration owned here. Staging-decoy routes telemetry through [independently switchable vendor adapters](clusters/staging-decoy/partner-telemetry/README.md) for Datadog, Dynatrace, and New Relic.
+The [retired GKE partner demo](clusters/byoc-gcs-validation/microsvc/README.md) retains its pinned microsvc base and collector configuration for reproducibility.
 
 ## Quick Start
 
@@ -55,5 +54,4 @@ scripts/                   One-time bootstrap and ArgoCD install
 |--------|---------|
 | `DIGITALOCEAN_ACCESS_TOKEN` | doctl auth for kubeconfig |
 | `SPEEDCTL_DEV_CONFIG` | speedctl config.yaml for dev-decoy |
-| `SPEEDCTL_STAGING_CONFIG` | speedctl config.yaml for staging-decoy |
 | `GCR_SERVICE_ACCOUNT_KEY` | GCR image pull (if needed) |
