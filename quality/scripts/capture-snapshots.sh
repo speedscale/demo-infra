@@ -8,8 +8,7 @@
 # with everything mocked -- deterministic, with no dependency on real DB state.
 #
 # Prereqs:
-#   - speedctl + proxymock on PATH, pointed at the tenant that captures the app
-#     (elastic@staging for staging-decoy).
+#   - speedctl + proxymock on PATH, configured for the dev tenant.
 #   - The banking-app services run Speedscale capture sidecars (CAPTURE_MODE=proxy,
 #     TLS_OUT_UNWRAP=true) so inbound AND outbound (incl. DB) traffic is recorded.
 #   - banking-sim (or any traffic source) is generating representative traffic in
@@ -79,4 +78,4 @@ printf "%-22s %-38s %-10s %-10s\n" service snapshot_id inbound outbound_db
 for row in "${summary[@]}"; do printf "%b\n" "$row" | awk -F'\t' '{printf "%-22s %-38s %-10s %-10s\n",$1,$2,$3,$4}'; done
 echo
 info "Next: set proxymockSnapshotID in quality/speedctl-replay/banking-<svc>.yaml to the IDs you keep,"
-info "then replay deterministically with: quality/scripts/run-proxymock-scenario.sh staging-decoy banking-<svc>"
+info "then replay deterministically with: quality/scripts/run-proxymock-scenario.sh dev-decoy banking-<svc>"

@@ -25,7 +25,7 @@
 set -euo pipefail
 
 MODE="${1:-}"; DIR="${2:-}"
-CTX="${KUBE_CONTEXT:-do-nyc1-staging-decoy}"
+CTX="${KUBE_CONTEXT:-do-nyc1-dev-decoy}"
 SCHEMAS=(user_service accounts_service transactions_service)
 declare -A PW=( [user_service]=user_service_pass [accounts_service]=accounts_service_pass [transactions_service]=transactions_service_pass )
 

@@ -20,8 +20,6 @@ on:
         required: true
       SPEEDCTL_DEV_CONFIG:
         required: true
-      SPEEDCTL_STAGING_CONFIG:
-        required: true
 
 permissions:
   contents: read
@@ -49,7 +47,7 @@ jobs:
         run: ./quality/scripts/install-latest-tool.sh proxymock
       - name: Configure tenant
         env:
-          CONFIG_DATA: ${{ inputs.cluster == 'dev-decoy' && secrets.SPEEDCTL_DEV_CONFIG || secrets.SPEEDCTL_STAGING_CONFIG }}
+          CONFIG_DATA: ${{ secrets.SPEEDCTL_DEV_CONFIG }}
         run: |
           umask 077
           config_dir="$RUNNER_TEMP/speedctl"

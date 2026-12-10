@@ -2,9 +2,9 @@
 set -euo pipefail
 umask 077
 
-config_file=${1:?Usage: publish-regression-fixtures.sh <tenant-config> <dev-decoy|staging-decoy>}
+config_file=${1:?Usage: publish-regression-fixtures.sh <tenant-config> <dev-decoy>}
 cluster=${2:?Cluster is required}
-case "$cluster" in dev-decoy) snapshot_key=devSnapshotID ;; staging-decoy) snapshot_key=stagingSnapshotID ;; *) exit 1 ;; esac
+case "$cluster" in dev-decoy) snapshot_key=devSnapshotID ;; *) exit 1 ;; esac
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

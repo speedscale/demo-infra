@@ -30,7 +30,6 @@ name=$(get_config_value "$CONFIG_FILE" "name")
 namespace=$(get_config_value "$CONFIG_FILE" "namespace")
 snapshot_id=$(get_config_value "$CONFIG_FILE" "snapshotID")
 dev_snapshot_id=$(get_config_value "$CONFIG_FILE" "devSnapshotID")
-staging_snapshot_id=$(get_config_value "$CONFIG_FILE" "stagingSnapshotID")
 service=$(get_config_value "$CONFIG_FILE" "service")
 service_port=$(get_config_value "$CONFIG_FILE" "servicePort")
 target=$(get_config_value "$CONFIG_FILE" "proxymockTarget")
@@ -38,9 +37,6 @@ target=$(get_config_value "$CONFIG_FILE" "proxymockTarget")
 case "$CLUSTER_NAME" in
   dev-decoy)
     [ -n "$dev_snapshot_id" ] && snapshot_id="$dev_snapshot_id"
-    ;;
-  staging-decoy)
-    [ -n "$staging_snapshot_id" ] && snapshot_id="$staging_snapshot_id"
     ;;
 esac
 

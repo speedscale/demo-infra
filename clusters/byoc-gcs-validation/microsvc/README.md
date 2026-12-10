@@ -1,10 +1,10 @@
-> Retired September 15, 2026: this temporary cluster was removed after release validation. These manifests are retained for reproducibility. The ongoing optional partner demo is managed under `clusters/staging-decoy/datadog-partner`; its GCS identity and live migration acceptance must be completed before enabling it.
+> This temporary cluster was retired on September 15, 2026 after release validation. These manifests are retained for reproducibility.
 
 # GKE partner banking demo
 
 This overlay migrates the existing `byoc-gcs-validation` GKE demo in `speedscale-demos` to microsvc. Banking runs in `banking-app`; the existing capture agent, forwarder, GCS collector, partner Datadog secret, and direction-split pipeline stay in `byoc-gcs-validation`.
 
-Application traces go directly to the existing collector. Captured payloads remain in the private GCS bucket, with trace-linked GCS URLs sent to Datadog. This does not enable the separate direct-payload Datadog exporter in `clusters/staging-decoy/datadog-partner`. Service names match the application SDKs and use `env:partner-demo`.
+The example sends application traces through its collector. It archives captured payloads in the private GCS bucket and sends trace-linked GCS URLs to Datadog. Service names match the application SDKs and use `env:partner-demo`.
 
 Microsvc is consumed as a remote Kustomize base pinned to commit `4fec0db33158d5a6d8f69d68b7ae2a6f1d2b2e6b` (v1.4.128). The app repository owns the base application manifests; demo-infra owns cluster overlays, partner credentials, collector routing, and the migration lifecycle. Updating the application means reviewing and changing that pinned revision.
 

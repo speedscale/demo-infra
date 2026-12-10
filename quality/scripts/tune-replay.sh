@@ -137,15 +137,11 @@ workload=$(get_config_value "$CONFIG_FILE" "workload")
 namespace=$(get_config_value "$CONFIG_FILE" "namespace")
 snapshot_id=$(get_config_value "$CONFIG_FILE" "snapshotID")
 dev_snapshot_id=$(get_config_value "$CONFIG_FILE" "devSnapshotID")
-staging_snapshot_id=$(get_config_value "$CONFIG_FILE" "stagingSnapshotID")
 test_config_id=$(get_config_value "$CONFIG_FILE" "testConfigID")
 
 case "$CLUSTER_NAME" in
   dev-decoy)
     [ -n "$dev_snapshot_id" ] && snapshot_id="$dev_snapshot_id"
-    ;;
-  staging-decoy)
-    [ -n "$staging_snapshot_id" ] && snapshot_id="$staging_snapshot_id"
     ;;
 esac
 

@@ -20,18 +20,13 @@ class SnapshotSelectionTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout
 
-    def test_load_uses_repeatable_fixture_in_both_clusters(self):
-        for cluster in ('dev-decoy', 'staging-decoy'):
-            for service, profile, snapshot in (
-                ('banking-gateway', 'gateway-ramp', '4f2b0637-f69d-4787-8f11-24cecc812cb2'),
-                ('banking-ai', 'ai-soak', '35ae88c7-f4c2-4d56-89c3-0b645c7d8e11'),
-            ):
-                with self.subTest(cluster=cluster, service=service):
-                    self.assertEqual(self.select(cluster, service, profile), snapshot)
-
-    def test_gateway_staging_uses_staging_snapshot(self):
-        self.assertEqual(self.select('staging-decoy', 'banking-gateway'),
-                         '6c480801-53d2-4c10-b6a0-2089de176ce9')
+    def test_load_uses_repeatable_fixture_in_dev(self):
+        for service, profile, snapshot in (
+            ('banking-gateway', 'gateway-ramp', '4f2b0637-f69d-4787-8f11-24cecc812cb2'),
+            ('banking-ai', 'ai-soak', '35ae88c7-f4c2-4d56-89c3-0b645c7d8e11'),
+        ):
+            with self.subTest(service=service):
+                self.assertEqual(self.select('dev-decoy', service, profile), snapshot)
 
     def test_existing_dev_overrides_are_preserved(self):
         expected = {
@@ -44,13 +39,13 @@ class SnapshotSelectionTest(unittest.TestCase):
             with self.subTest(service=service):
                 self.assertEqual(self.select('dev-decoy', service), snapshot)
 
-    def test_all_staging_services_use_their_own_snapshot(self):
+    def test_all_dev_services_use_their_own_snapshot(self):
         for config in (QUALITY / 'speedctl-replay').glob('*.yaml'):
             fields = dict(line.split(': ', 1) for line in config.read_text().splitlines()
                           if ': ' in line and not line.startswith('#'))
             with self.subTest(service=config.stem):
-                self.assertEqual(self.select('staging-decoy', config.stem),
-                                 fields.get('stagingProxymockSnapshotID', fields.get('stagingSnapshotID', fields['snapshotID'])))
+                self.assertEqual(self.select('dev-decoy', config.stem),
+                                 fields.get('devProxymockSnapshotID', fields.get('devSnapshotID', fields['snapshotID'])))
 
 
 if __name__ == '__main__':

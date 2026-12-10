@@ -5,7 +5,6 @@ namespace: banking-replay
 # outbound has gone to the standing responder-only mocks since 2026-07-29, so nothing to mock.
 snapshotID: 755560cf-f044-474a-b8a7-7e1d2b42f754
 devSnapshotID: c17bf24d-12e7-44f6-9598-21b9ad84d04f
-stagingSnapshotID: 755560cf-f044-474a-b8a7-7e1d2b42f754
 testConfigID: banking-daily-replay
 service: banking-fraud
 servicePort: 8080

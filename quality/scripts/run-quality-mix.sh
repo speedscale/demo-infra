@@ -21,7 +21,7 @@
 #                   Capture it paired with the snapshots (see CAPTURE.md).
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-CLUSTER="${1:-staging-decoy}"
+CLUSTER="${1:-dev-decoy}"
 FIXTURE_DIR="${2:-}"
 
 # --- the mix matrix ---
